@@ -1,98 +1,41 @@
-# HP40A-Firmware-Flasher - Bộ Công Cụ Flash Firmware
+# HP40A-Firmware-Flasher
 
-## Mô Tả Dự Án
+**Firmware Flashing Utility** and **System Recovery & Unbrick Tool** for the HP40A hardware platform.
 
-Đây là bộ công cụ chính thức để flash/cài đặt lại firmware cho thiết bị **HP40A AndroidTV/Set-top Box** của **Viettel**. Bộ công cụ này cho phép bạn khôi phục firmware gốc hoặc cập nhật firmware mới cho thiết bị.
-Created by ĐẠT MÊ CÁ.
+## Overview
 
-## Cấu Trúc Thư Mục
+HP40A-Firmware-Flasher is intended to support technical communication with HP40A Android TV box hardware for system recovery, hardware maintenance, and testing custom ROMs or open-source firmware. It is intended for owners and researchers working with compatible hardware. The repository currently does not expose the claimed flashing implementation as reviewable source files, so specific capabilities and execution steps cannot be confirmed from the files visible in the repository.
 
-```
+## Features and implementation status
+
+- Target platform identified by the project: HP40A.
+- The previous README described a Windows batch-based flashing procedure and USB drivers contained in an archive. Those archive contents have not been independently inspected here; this README does not certify their behavior, safety, provenance, or compatibility.
+- No standalone source code, executable, or flashing script is present at the repository root. Device detection, connection checks, image-writing behavior, and logging therefore cannot be confirmed from the repository tree.
+
+## Prerequisites and usage
+
+The repository tree contains no verified installation package or directly runnable flashing script. The referenced batch file and driver files are said to be inside the RAR archives listed below, whose contents have not been reviewed. For that reason, this README does not provide commands or step-by-step flashing instructions that cannot be verified against the actual files.
+
+Do not run the archived tools or use an image from them until you have independently inspected the archive contents, confirmed their source and licensing, and verified compatibility with your hardware. An incorrect image or interrupted write can make a device unusable. Before publishing usable instructions, add the reviewed source files (or document the audited package contents), exact supported operating systems, required tools, and tested commands.
+
+## Project structure
+
+```text
 HP40A-Firmware-Flasher/
-├── README.md                          # File hướng dẫn này
-├── hp40a khien evoca atv10/          # Gói firmware chính
-│   ├── EMMC_AUTO.BIN.BOOT1           # Bootloader (firmware khởi động)
-│   ├── HP40a.bat                     # Script cài đặt firmware (Windows)
-│   └── tool/                         # Các công cụ hỗ trợ
-│       ├── magic.mgc                 # File magic cho nhận dạng định dạng
-│       ├── mke2fs.conf               # Cấu hình tạo filesystem ext2/ext3/ext4
-│       ├── XEM                       # Công cụ quản lý EMMC
-│       └── firmware/logoviettel/     # Firmware chính (branding Viettel)
-└── Tool Driver/                      # Trình điều khiển USB
-    └── usb_driver/
-        ├── android_winusb.inf        # File cấu hình driver USB
-        ├── androidwinusb86.cat       # Chứng chỉ cho Windows 32-bit
-        ├── androidwinusba64.cat      # Chứng chỉ cho Windows 64-bit
-        ├── i386/                     # Driver cho hệ thống 32-bit
-        └── amd64/                    # Driver cho hệ thống 64-bit
+├── .gitattributes                         # Git LFS configuration for RAR files
+├── README.md
+├── Tool Driver.rar                        # Git LFS object; contents not reviewed
+├── hp40a khien evoca atv10.rar             # Git LFS object; contents not reviewed
+├── image.png                              # Reference image
+└── reset.png                              # Reference image
 ```
 
-- Giải nén hp40a khien evoca atv10.rar vào thư mục `HP40A-Firmware-Flasher/`
-- Giải nén Tool Driver.rar vào thư mục `HP40A-Firmware-Flasher/`
-- Pass giải nén: chucbanthanhcong
+The repository stores the two RAR files through Git LFS. Their pointer files report object sizes of approximately 52 MB and 584 MB, respectively. File names, archive metadata, or the prior README are not a substitute for inspecting the archives themselves.
 
-## Yêu Cầu Hệ Thống
+## Disclaimer and legal notice
 
-- **Hệ điều hành**: Windows XP, Vista, 7, 8, 10, 11 (32-bit hoặc 64-bit)
-- **Thiết bị**: HP40A AndroidTV/Set-top Box
-- **Kết nối**: Cáp USB để kết nối thiết bị với máy tính
-- **Quyền hạn**: Quyền Administrator để cài đặt driver
+This project is intended to provide a technical mechanism for software communication and recovery for learning, research, hardware repair, unbricking, custom ROM or open-source firmware testing, hardware maintenance, and e-waste reduction. Use it only with hardware and software that you are authorized to service. You are responsible for checking the legality, provenance, compatibility, and integrity of any software image you use, and for any consequences of using the tool.
 
-## Hướng Dẫn Cài Đặt
+**Repository-content notice:** The repository currently tracks two RAR archives, including one previously described as a firmware package. Their contents and rights status have not been verified. Consequently, this repository cannot currently claim that it contains no third-party proprietary firmware. The repository owner should inspect the archives and establish redistribution rights; if any unauthorized proprietary firmware or driver is present, remove it and purge it from Git history, including Git LFS history where applicable. Do not rely on this README as a representation that the current repository is free of third-party firmware. The project does not intentionally link to third-party firmware downloads.
 
-### Bước 1: Cài Đặt Driver USB + USB
-#### Cài đặt driver USB
-1. Tắt thiết bị HP40A hoàn toàn
-2. Mở thư mục `Tool Driver/usb_driver/`
-3. Nhấp chuột phải vào `android_winusb.inf` → **Install**
-4. Chọn thư mục tương ứng với hệ thống của bạn:
-   - **Windows 32-bit**: Dùng driver từ thư mục `i386/`
-   - **Windows 64-bit**: Dùng driver từ thư mục `amd64/`
-5. Chờ quá trình cài đặt hoàn tất
-
-#### Chuẩn bị USB
-1. Cắm một USB vào máy tính
-2. Định dạng USB sang FAT32 (chuột phải vào ổ USB → Format → Chọn FAT32)
-3. Dùng Win32DiskImager hoặc công cụ tương tự để ghi file `EMMC_AUTO.BIN.BOOT1` vào USB
-4. Sau khi ghi xong, rút USB ra khỏi máy tính và cắm vào HP40A ở cổng USB màu đen
-
-### Bước 2: Flash Firmware
-
-1. Kết nối HP40A với máy tính bằng cáp USB
-2. Chuyển thiết bị vào chế độ Recovery/Download:
-![Recovery Mode](image.png)
-![Download Mode](reset.png)
-- Chạm 2 điểm trên thiết bị sau đó cắm nguồn để vào Recovery Mode
-- Chờ đến khi Laptop nhận thiết bị(âm thanh kết nối USB).
-
-3. Mở thư mục `HP40A-Firmware-Flasher/hp40a khien evoca atv10/`
-4. Nhấp đôi vào `HP40a.bat` để khởi động quá trình flash
-5. Chờ quá trình hoàn tất (không ngắt kết nối USB)
-6. Thiết bị sẽ khởi động lại tự động
-
-**Lưu ý*: Quá trình flash nếu hiện thông báo: `<... any device>` thì rút nguồn thiết bị>cắm nguồn>mở device manager trên máy tính>chọn thiết bị có dấu chấm than>cập nhật driver>chọn driver ở thư mục `Tool Driver/usb_driver`. Sau đó chạy lại `HP40a.bat`.
-
-### Bước 3: Cấu Hình Ban Đầu
-
-Sau khi cài đặt xong, bạn sẽ cần:
-- Cấu hình ngôn ngữ, múi giờ
-- Kết nối WiFi/Ethernet
-- Đăng nhập tài khoản Viettel (nếu có)
-
-## Hỗ Trợ
-
-Nếu cần hỗ trợ:
-- Liên hệ với nhà cung cấp thiết bị HP40A
-- Kiểm tra lại toàn bộ các bước trên
-- Đảm bảo driver USB đã được cài đặt chính xác
-
-## Phiên Bản
-
-- **Phiên bản firmware**: HP40A Ver 10
-- **Thiết bị hỗ trợ**: HP40A AndroidTV/Set-top Box (Khien Evoca ATV10)
-
----
-
-**Chú ý**: Đây là bộ công cụ dành riêng cho thiết bị HP40A. Sử dụng công cụ này cho các thiết bị khác có thể gây hư hại.
-
-**Bộ công cụ chỉ cung cấp cho mục đích nghiên cứu, không thương mại và không chịu trách nhiệm về bất kỳ thiệt hại nào có thể xảy ra khi sử dụng.**
+HP40A is used solely to identify the hardware this project is intended to support. This project is independent and is not presented as an official product or endorsed by a hardware manufacturer, service provider, or other third party.
